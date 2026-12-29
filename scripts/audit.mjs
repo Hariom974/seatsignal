@@ -1,0 +1,17 @@
+import{chromium}from'playwright-core'
+const browser=await chromium.launch({executablePath:process.env.HOME+'/.cache/ms-playwright/chromium-1260/chrome-linux64/chrome',args:['--no-sandbox']})
+const page=await browser.newPage({viewport:{width:1440,height:1000}});const errors=[];page.on('pageerror',e=>errors.push(String(e)));page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
+await page.goto('http://127.0.0.1:4181/',{waitUntil:'networkidle'});let checks=0;const ok=(n,c)=>{checks++;console.log((c?'PASS ':'FAIL ')+n);if(!c)errors.push(n)}
+await page.screenshot({path:'screenshots/01-home.png'});ok('hero',await page.getByText('fits your brain.').isVisible())
+await page.getByRole('button',{name:'Accessible',exact:true}).click();ok('need filter',await page.getByText(/Best accessible seats/).isVisible())
+await page.getByLabel('Search spaces').fill('library');ok('search',await page.getByText(/Library/).first().isVisible());await page.getByLabel('Search spaces').fill('')
+await page.getByRole('button',{name:'Show more spaces'}).click();ok('load more',(await page.locator('.card').count())>=18)
+await page.locator('.card').first().getByRole('button',{name:'Reserve'}).click();ok('reserve',await page.getByText(/Seat reserved/).isVisible())
+await page.locator('.card').first().getByRole('button',{name:'Details'}).click();ok('drawer',await page.getByText(/student reports today/).isVisible())
+await page.screenshot({path:'screenshots/02-space-detail.png'})
+await page.getByRole('button',{name:'Report live conditions'}).click();ok('report points',await page.getByText(/\+10 community/).isVisible())
+await page.locator('.close').click()
+await page.getByRole('button',{name:'50 min'}).click();await page.getByRole('button',{name:'Start focus'}).click();ok('timer',await page.getByRole('button',{name:'Pause'}).isVisible())
+await page.screenshot({path:'screenshots/03-focus-community.png'})
+await page.setViewportSize({width:1280,height:720});await page.goto('http://127.0.0.1:4181/',{waitUntil:'networkidle'});await page.screenshot({path:'screenshots/thumbnail.png'})
+console.log(`CHECKS ${checks} ERRORS ${errors.length}`,errors);await browser.close();process.exit(errors.length?1:0)

@@ -1,0 +1,25 @@
+import{chromium}from"playwright-core";import{homedir}from"node:os";import{execSync}from"node:child_process";
+const EXE=`${homedir()}/.cache/ms-playwright/chromium-1260/chrome-linux64/chrome`;
+const dur=i=>parseFloat(execSync(`ffprobe -v error -show_entries format=duration -of csv=p=0 /tmp/ssvideo/seg${i}.mp3`));
+const browser=await chromium.launch({executablePath:EXE,args:["--no-sandbox"]});
+const ctx=await browser.newContext({viewport:{width:1920,height:1080},recordVideo:{dir:"/tmp/ssvideo/rec",size:{width:1920,height:1080}},permissions:["clipboard-read","clipboard-write"]});
+const page=await ctx.newPage();
+await page.goto("http://127.0.0.1:4190",{waitUntil:"networkidle"});
+await page.addStyleTag({content:`#cur{position:fixed;width:26px;height:26px;border:3px solid #123524;border-radius:50%;background:rgba(212,175,55,.85);z-index:99999;pointer-events:none;transform:translate(-50%,-50%);transition:width .15s,height .15s}#cur.down{width:42px;height:42px}`});
+await page.evaluate(()=>{const c=document.createElement('div');c.id='cur';document.body.appendChild(c);addEventListener('mousemove',e=>{c.style.left=e.clientX+'px';c.style.top=e.clientY+'px'});addEventListener('mousedown',()=>c.classList.add('down'));addEventListener('mouseup',()=>c.classList.remove('down'))});
+async function seg(i,fn){const target=dur(i)+0.55;const start=Date.now();try{await fn()}catch(e){console.log("seg",i,"err",e.message.split("\n")[0])}const el=(Date.now()-start)/1000;if(el<target)await page.waitForTimeout((target-el)*1000);console.log("seg",i,target.toFixed(1),((Date.now()-start)/1000).toFixed(1))}
+const move=async(x,y)=>page.mouse.move(x,y,{steps:8});
+const scrollTo=async(sel)=>{await page.evaluate(s=>document.querySelector(s)?.scrollIntoView({behavior:'smooth',block:'start'}),sel);await page.waitForTimeout(1100)};
+await page.waitForTimeout(600);
+await seg(0,async()=>{await move(520,320);await page.waitForTimeout(1800);await move(430,560);await page.waitForTimeout(1800);await move(1400,420);await page.waitForTimeout(1800)});
+await seg(1,async()=>{await move(1400,560);await page.waitForTimeout(1800);await move(1400,700);await page.waitForTimeout(1800);await move(560,470);await page.waitForTimeout(1800)});
+await seg(2,async()=>{await page.getByRole('button',{name:'Power',exact:true}).click();await page.waitForTimeout(1600);await page.getByRole('button',{name:'Accessible',exact:true}).click();await page.waitForTimeout(1600);await page.getByRole('button',{name:'Quiet',exact:true}).click();await page.waitForTimeout(1400)});
+await seg(3,async()=>{await scrollTo('#spaces');await page.getByLabel('Search spaces').fill('library');await page.waitForTimeout(1600);await page.getByLabel('Search spaces').fill('');await page.waitForTimeout(1200);await move(500,620)});
+await seg(4,async()=>{await page.locator('.card').first().getByRole('button',{name:/Reserve/}).click();await page.waitForTimeout(1900);await move(960,300);await page.waitForTimeout(1500)});
+await seg(5,async()=>{await page.locator('.card').first().getByRole('button',{name:'Details'}).click();await page.waitForTimeout(1500);await page.getByRole('button',{name:'Report live conditions'}).click();await page.waitForTimeout(1600);await page.getByRole('button',{name:/Save space/}).last().click().catch(()=>{});await page.waitForTimeout(1300);await page.locator('.close').click()});
+await seg(6,async()=>{await scrollTo('.how');await move(450,520);await page.waitForTimeout(1600);await move(960,520);await page.waitForTimeout(1600);await move(1470,520);await page.waitForTimeout(1400)});
+await seg(7,async()=>{await scrollTo('#focus');await page.getByRole('button',{name:'15 min'}).click();await page.waitForTimeout(1200);await page.getByRole('button',{name:'Start focus'}).click();await page.waitForTimeout(2200);await move(1400,520)});
+await seg(8,async()=>{await scrollTo('#community');await move(600,520);await page.waitForTimeout(1700);await move(1300,640);await page.waitForTimeout(1700)});
+await seg(9,async()=>{await scrollTo('.cta');await move(960,500);await page.waitForTimeout(1800);await move(960,680);await page.waitForTimeout(1800)});
+await seg(10,async()=>{await page.evaluate(()=>window.scrollTo({top:0,behavior:'smooth'}));await page.waitForTimeout(1400);await move(520,420);await page.waitForTimeout(2000);await move(1400,460);await page.waitForTimeout(2000);await move(960,760);await page.waitForTimeout(1600)});
+await ctx.close();await browser.close();

@@ -1,0 +1,11 @@
+College plus division. This is SeatSignal. And a quick note first: this is a working demo, with sixty sample study spaces, clearly labelled.
+Every student knows this problem. You reach the library ready to focus, then lose fifteen minutes circling for a seat that is quiet enough, has power, is step-free, or is simply free.
+SeatSignal fixes that. Tell it what your brain needs today: quiet, power, group tables, accessible, or near me. Sixty spaces re-rank instantly by a personal fit score.
+The score uses noise, free seats, desk power, Wi-Fi, accessibility and walk time. Search by library or area, and the best seat for you rises to the top.
+Found your seat? Reserve it for twenty minutes, then walk there calmly, knowing it is yours. No more hovering, no more hoping.
+Open any space for full details. Report live conditions to earn community points, and save your favourite spaces so SeatSignal watches them for you.
+Here is how it works: you pick your need, students already there report live signals, and SeatSignal turns those signals into one calm decision.
+When you sit down, start the built-in focus timer: fifteen, twenty-five or fifty minutes. Finish your session and earn points for helping the community.
+The leaderboard celebrates students helping students, across countries and campuses. Every small report makes the next student's day easier.
+SeatSignal is built with React, TypeScript and Vite. AI tools assisted with code and design, and that is disclosed in our submission, as the rules ask.
+The benefits are simple: less wandering, fairer access for every student, calmer campuses as crowds spread out, and study time that actually starts on time. SeatSignal: find a seat that fits your brain.
